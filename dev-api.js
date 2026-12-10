@@ -44,6 +44,7 @@ import { resolveGeneratorApproach, resolveGeneratorPresetKey } from './server/li
 import generatorStyles from './server/lib/generatorStyles.js';
 import { buildMasterPrompt } from './server/lib/promptBuilder.js';
 import { buildCursePrompt } from './server/lib/cursePromptBuilder.js';
+import { assertCompanionSlug, companionDraftAction } from './server/lib/companionPackDrafts.js';
 import { CURSE_TARGETS, CURSE_TONES, CURSE_TYPES } from './server/lib/curseSpecSchema.js';
 import { loadPromptContext } from './server/lib/promptContext.js';
 import {
@@ -102,6 +103,8 @@ const RATE_LIMITS = [
   { route: '/entities/subscribe', windowMs: 60_000, max: 60 },
   { route: '/curses/prompt', windowMs: 60_000, max: 20 },
   { route: '/curses/ingest', windowMs: 60_000, max: 6 },
+  { route: '/companions/save', windowMs: 60_000, max: 20 },
+  { route: '/companions/prompt', windowMs: 60_000, max: 20 },
 ];
 
 function listPostDirsForCollisions() {
@@ -2222,6 +2225,23 @@ async function ingestPalette(payload) {
         return send(res, 200, { ok: true, ...await ingestPalette(await parseBody(req)) });
       } catch (error) {
         return send(res, error.status || 400, { ok: false, error: error.message || 'Palette ingestion failed' });
+      }
+    }
+
+    if (req.method === 'POST' && /^\/companions\/(load|prompt|validate|save)$/.test(pathname)) {
+      if (IS_PRODUCTION) return send(res, 404, { ok: false, error: 'Not found' });
+      try {
+        const body = await parseBody(req);
+        const slug = assertCompanionSlug(body?.articleSlug);
+        const action = pathname.split('/').pop();
+        const result = await withLock(`companion:${slug}`, async () => {
+          const article = await loadPostForEditor(slug);
+          return companionDraftAction(CWD, article, action, body);
+        });
+        return send(res, 200, { ok: true, ...result });
+      } catch (error) {
+        return send(res, error.status || (error.code === 'NOT_FOUND' ? 404 : 500),
+          { ok: false, error: error.message || 'Companion operation failed' });
       }
     }
 
