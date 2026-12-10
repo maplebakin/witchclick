@@ -126,7 +126,7 @@ export function initCompanionEditor() {
     prompt.value = result.prompt;
     status.textContent = 'Prompt ready to copy. No AI request was made.';
   }));
-  copy.addEventListener('click', () => void run(async () => {
+  copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(prompt.value);
       status.textContent = 'Prompt copied.';
@@ -135,7 +135,7 @@ export function initCompanionEditor() {
       prompt.select();
       status.textContent = 'Clipboard unavailable. Copy the selected prompt manually.';
     }
-  }));
+  });
   function validateOrSave(save: boolean) {
     void run(async () => {
       const data: unknown = JSON.parse(pack.value);
