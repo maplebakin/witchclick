@@ -1,0 +1,10 @@
+import type { CompanionPack, CompanionIssue } from './companionPackSchema.js';
+export type ArticleSource = { slug: string; title: string; frontmatter: string; markdown: string };
+export type CompanionDraft = { version: 1; sourceRevision: string; pageTypes: string[]; pack: CompanionPack; updatedAt: string; revision: string };
+export type DraftInput = { sourceRevision?: string; pageTypes?: string[]; pack?: unknown; expectedDraftRevision?: string | null; reviewedSourceChange?: boolean; format?: string; pageId?: string; articleSlug?: string };
+export function assertCompanionSlug(slug: unknown): string;
+export function companionSourceRevision(article: ArticleSource): string;
+export function readCompanionDraft(root: string, slug: string): Promise<CompanionDraft | null>;
+export function companionDraftAction(root: string, article: ArticleSource, action: 'load', body: DraftInput): Promise<{ sourceRevision: string; articleTitle: string; draft: CompanionDraft | null; stale: boolean }>;
+export function companionDraftAction(root: string, article: ArticleSource, action: 'prompt', body: DraftInput): Promise<{ prompt: string; sourceRevision: string }>;
+export function companionDraftAction(root: string, article: ArticleSource, action: 'validate' | 'save' | 'preview' | 'export', body: DraftInput): Promise<{ valid: false; issues: CompanionIssue[]; draft?: undefined } | { valid: true; pack?: CompanionPack; draft?: CompanionDraft; sourceRevision?: string; stale?: boolean; filename?: string; mimeType?: string; base64?: string }>;

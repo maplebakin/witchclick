@@ -1,0 +1,100 @@
+---
+import Base from "../../layouts/Base.astro";
+import AdminNav from "../../components/AdminNav.astro";
+import { readSettings, buildCanonicalUrl } from "../../utils/settings";
+import { COMPANION_PAGE_TYPES } from "../../../server/lib/companionPackSchema.js";
+
+const canonical = buildCanonicalUrl(readSettings(), { path: "/admin/companions" });
+const dev = import.meta.env.DEV;
+const api = import.meta.env.PUBLIC_DEV_API || "http://localhost:8787";
+const key = import.meta.env.PUBLIC_DEV_API_KEY || import.meta.env.PUBLIC_ADMIN_KEY || "";
+const labels: Record<string, string> = {
+  reflection: "Guided reflection", exploration: "Personal exploration", ritual: "Practical ritual",
+  tarot: "Tarot spread", integration: "Integration journal", notes: "Open notes"
+};
+---
+<Base title="WitchClick — Practice companions" description="Create independent article companion packs." canon={canonical} wide={true} noindex={true}>
+  {dev ? (
+    <div class="space-y-6">
+      <AdminNav currentPath="/admin/companions" />
+      <div data-companion-editor data-api={api} data-key={key} class="space-y-5">
+        <header class="rounded-2xl border border-line-subtle bg-surface-base p-6">
+          <h1 class="text-2xl font-semibold">Practice companions</h1>
+          <p class="mt-2 text-sm text-body-muted">Keep for your practice. Select an existing article, copy a prompt into your preferred writing assistant, and review its returned JSON. Nothing modifies the article.</p>
+        </header>
+        <p data-status role="status" aria-live="polite" class="text-sm text-body-muted">Loading article library…</p>
+        <section class="space-y-3 rounded-2xl border border-line-subtle bg-surface-base p-5">
+          <label class="block">
+            <span class="font-semibold">Source article</span>
+            <select data-article class="mt-2 w-full rounded-lg border border-line-subtle bg-surface-base px-3 py-2" disabled>
+              <option value="">Select an existing article</option>
+            </select>
+          </label>
+          <button type="button" data-load class="admin-btn-secondary px-4 py-2" disabled>Load article / reload draft</button>
+          <p data-loaded class="text-sm text-body-muted"></p>
+          <label data-review-row hidden class="block text-sm">
+            <input type="checkbox" data-reviewed /> I have reviewed the changed article and its companion content.
+          </label>
+        </section>
+        <fieldset data-workspace disabled class="space-y-5">
+          <section class="space-y-3 rounded-2xl border border-line-subtle bg-surface-base p-5">
+            <h2 class="text-xl font-semibold">1. Build a companion prompt</h2>
+            <div class="grid gap-2 sm:grid-cols-2">
+              {COMPANION_PAGE_TYPES.map((type: string) => (
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" data-page-type value={type} checked={["reflection", "exploration", "integration"].includes(type)} />
+                  {labels[type]}
+                </label>
+              ))}
+            </div>
+            <p class="text-sm text-body-muted">This first iteration does not automatically retrieve related tarot posts. Review tarot content against any existing spread before saving.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-prompt-button class="admin-btn-primary px-4 py-2">Generate prompt</button>
+              <button type="button" data-copy class="admin-btn-secondary px-4 py-2" disabled>Copy prompt</button>
+            </div>
+            <textarea data-prompt readonly aria-label="Companion generation prompt" rows="8" class="w-full rounded-lg border border-line-subtle bg-surface-base p-3 font-mono text-sm"></textarea>
+          </section>
+          <section class="space-y-3 rounded-2xl border border-line-subtle bg-surface-base p-5">
+            <h2 class="text-xl font-semibold">2. Review and save the draft</h2>
+            <label class="block">
+              <span class="text-sm">Paste or edit companion JSON</span>
+              <textarea data-pack rows="18" spellcheck="false" class="mt-2 w-full rounded-lg border border-line-subtle bg-surface-base p-3 font-mono text-sm"></textarea>
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-validate class="admin-btn-secondary px-4 py-2">Validate JSON</button>
+              <button type="button" data-save class="admin-btn-primary px-4 py-2">Save draft</button>
+            </div>
+            <pre data-issues hidden class="whitespace-pre-wrap break-words text-sm text-danger" role="alert"></pre>
+            <p class="text-sm text-body-muted">Drafts are private to the local workflow.</p>
+          </section>
+          <section class="space-y-3 rounded-2xl border border-line-subtle bg-surface-base p-5">
+            <h2 class="text-xl font-semibold">3. Preview and export</h2>
+            <p class="text-sm text-body-muted">Render the current JSON locally. Each sheet becomes a standalone PDF, ready to print or import into Penly. Test exports do not publish the article or the pack.</p>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="block text-sm">Paper size
+                <select data-format class="mt-1 w-full rounded-lg border border-line-subtle bg-surface-base px-3 py-2">
+                  <option value="letter">US Letter</option><option value="a4">A4</option>
+                </select>
+              </label>
+              <label class="block text-sm">Worksheet to preview
+                <select data-preview-page class="mt-1 w-full rounded-lg border border-line-subtle bg-surface-base px-3 py-2">
+                  <option value="">Validate JSON to list worksheets</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-preview class="admin-btn-secondary px-4 py-2" disabled>Preview PDF</button>
+              <button type="button" data-export class="admin-btn-primary px-4 py-2">Generate test ZIP</button>
+              <a data-download hidden class="admin-btn-secondary px-4 py-2">Download rendered file</a>
+            </div>
+            <iframe data-pdf-preview hidden title="Companion worksheet PDF preview" class="h-[40rem] w-full rounded-lg border border-line-subtle"></iframe>
+          </section>
+        </fieldset>
+      </div>
+    </div>
+  ) : <p>Practice companions are available only on the local development server.</p>}
+</Base>
+<script>
+  import { initCompanionEditor } from "../../scripts/admin/companionEditor";
+  initCompanionEditor();
+</script>
