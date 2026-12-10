@@ -17,7 +17,7 @@ const labels: Record<string, string> = {
   {dev ? (
     <div class="space-y-6">
       <AdminNav currentPath="/admin/companions" />
-      <main data-companion-editor data-api={api} data-key={key} class="space-y-5">
+      <div data-companion-editor data-api={api} data-key={key} class="space-y-5">
         <header class="rounded-2xl border border-line-subtle bg-surface-base p-6">
           <h1 class="text-2xl font-semibold">Practice companions</h1>
           <p class="mt-2 text-sm text-body-muted">Keep for your practice. Select an existing article, copy a prompt into your preferred writing assistant, and review its returned JSON. Nothing modifies the article.</p>
@@ -68,7 +68,7 @@ const labels: Record<string, string> = {
             <p class="text-sm text-body-muted">Drafts are private to the local workflow. PDF rendering and publishing are not enabled yet.</p>
           </section>
         </fieldset>
-      </main>
+      </div>
     </div>
   ) : <p>Practice companions are available only on the local development server.</p>}
 </Base>
