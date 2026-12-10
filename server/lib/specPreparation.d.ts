@@ -11,6 +11,7 @@ export interface PreparedSpec {
   };
   frontmatter: Record<string, unknown>;
   entityStubs: { file: string; payload: Record<string, unknown> }[];
+  postStubs: { file: string; contents: string; slug: string; title: string }[];
   promptMetadata?: Record<string, unknown> | null;
 }
 

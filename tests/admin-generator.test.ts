@@ -119,6 +119,14 @@ describe("Generator action model", () => {
     expect(ui.element("saveOutcome").textContent).toContain("not publicly eligible");
     expect(ui.requests.some((request) => request.url.pathname === "/bundle")).toBe(false);
   });
+  it('preserves smart quotes in valid pasted JSON', async () => {
+    const ui = setup();
+    const spec = createPostSpec({ excerpt: 'She wrote “take a pause” in the margin.' });
+    ui.edit(spec);
+    ui.click('validateBtn');
+    await ui.idle();
+    expect(ui.requests.find((request) => request.url.pathname === '/ingest')?.body.excerpt).toBe(spec.excerpt);
+  });
   it("does not write malformed JSON", async () => {
     const ui = setup(); ui.edit("{broken"); ui.click("ingestBtn"); await ui.idle();
     expect(ui.writes()).toHaveLength(0);

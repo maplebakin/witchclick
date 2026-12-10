@@ -475,6 +475,8 @@ function createPostStubRecords(cwd, postsDirectories, internalLinkHints, siteUrl
   const stubs = [];
 
   for (const hint of internalLinkHints) {
+    // Explicit slugs refer to existing destinations. Only legacy, anchor-only hints request stubs.
+    if (hint?.slug) continue;
     const anchor = String(hint?.anchor || '').trim();
     if (!anchor) continue;
 
@@ -650,7 +652,9 @@ export function prepareSpecForPersistence(rawSpec, options = {}) {
     internalLinkHints: (Array.isArray(spec.internalLinkHints)
       ? spec.internalLinkHints.map((hint) => String(hint?.anchor || '').trim()).filter(Boolean)
       : []),
-    internalLinks: [],
+    internalLinks: spec.internalLinkHints
+      .filter((hint) => hint.slug)
+      .map(({ slug, anchor }) => ({ slug, anchor })),
     publishedAt,
     canonicalUrl: `${siteUrl}/post/${spec.slug}`,
     specVersion: 2,

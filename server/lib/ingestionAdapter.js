@@ -3,6 +3,7 @@
 
 import { slugify, slugifyId } from '../../scripts/lib/slug.js';
 import { CONTENT_TYPES, POST_CATEGORIES, TOPIC_CLUSTERS } from './postSpecSchema.js';
+import { CONTENT_TYPE_BY_PRESET } from './generatorPresets.js';
 
 /**
  * @typedef {import('./postSpecSchema.js').PostSpecV2} PostSpecV2
@@ -67,7 +68,8 @@ function sanitizeInternalLinkHints(value) {
     const anchor = toTrimmedString(item.anchor);
     if (!anchor) continue;
     const rationale = toTrimmedString(item.rationale);
-    hints.push({ anchor, rationale });
+    const slug = toTrimmedString(item.slug);
+    hints.push({ anchor, rationale, ...(slug ? { slug } : {}) });
   }
   return hints;
 }
@@ -136,7 +138,9 @@ function normalizeContentTypeValue(value) {
       return allowed;
     }
   }
-  return undefined;
+  const preset = Object.entries(CONTENT_TYPE_BY_PRESET)
+    .find(([key]) => key.toLowerCase() === normalized);
+  return preset?.[1];
 }
 
 function normalizeCategoryValue(value) {
@@ -484,14 +488,7 @@ export function normalizePostSpec(raw, options = {}) {
   // Opening Reflection enforcement
   const ensured = ensureOpening(outline, sections, report);
 
-  const combinedMarkdown = ensured.sections
-    .map((section) => {
-      const heading = typeof section.heading === 'string' ? section.heading : '';
-      const markdown = typeof section.markdown === 'string' ? section.markdown : '';
-      return `${heading}\n${markdown}`.trim();
-    })
-    .filter(Boolean)
-    .join('\n');
+  const combinedMarkdown = ensured.sections.map((section) => section.markdown).join('\n');
 
   if (internalLinkHints.length > 0) {
     const lowerCombined = combinedMarkdown.toLowerCase();

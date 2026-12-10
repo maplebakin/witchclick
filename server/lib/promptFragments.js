@@ -24,14 +24,26 @@ export function buildProcessFragment() {
   ];
 }
 
+const SPELLWORK_STRUCTURE = [
+  'For "spellwork", use these headings after Opening Reflection:',
+  '1. Ingredients & Correspondences',
+  '2. Step-by-Step Instructions',
+  '3. Variations & Substitutions',
+  '4. Closing & Grounding',
+  '5. Checklist / Summary',
+  'Include a Safety Note when needed. Keep substitutions optional and preserve reader consent.',
+];
+
 export function buildTypeStructureFragment(value) {
   const approach = resolveGeneratorApproach(value);
   return [
     'EDITORIAL APPROACH',
     ...(approach ? [
       `Explicit approach override: ${approach.preset.label}. Default contentType: "${approach.contentType}".`,
-      ...STRUCTURE_REQUIREMENTS[approach.key],
-      ...(approach.key === 'practicalWorking' ? ['Use spellwork for an explicitly requested symbolic spell; legacy spellwork overrides retain spellwork.'] : []),
+      ...(approach.contentType === 'spellwork' ? SPELLWORK_STRUCTURE : STRUCTURE_REQUIREMENTS[approach.key]),
+      ...(approach.key === 'practicalWorking' && approach.contentType !== 'spellwork'
+        ? ['Use spellwork for an explicitly requested symbolic spell. If selected, use the spellwork headings below.', ...SPELLWORK_STRUCTURE]
+        : []),
       ...(approach.key === 'grimoireTarot' ? ['A single-card reference may use guide instead of tarotSpread.'] : []),
     ] : [
       'Automatic approach: the generating model chooses before drafting. No approach has been inferred by this prompt builder.',
@@ -39,8 +51,9 @@ export function buildTypeStructureFragment(value) {
       '- Reserve ritual for a topic explicitly requesting a ritual, symbolic working or comparable practical symbolic exercise. Do not default to ritual because WitchClick publishes rituals elsewhere.',
       '- Choose reflection for an essay exploring meaning or tension, story for requested narrative, guide for practical instructions or reference, and crystals for a crystal profile. Combine approaches when useful; select the dominant type.',
       '- Do not force numbered steps, checklists, reflection questions or rituals into unrelated articles. Optional invitations must serve the topic.',
-      '- Only if the chosen type is ritual/spellwork: retain concrete numbered Quick/Low-Energy and Deep variants, a brief Reflection Prompt and Checklist/Summary for ingestion compatibility. Include substitutions and relevant safety.',
-      '- Only for an actual tarot spread: use tarotSpread/spread with layout, positions and secular interpretation. A card reference may use guide.',
+      '- For "ritual": use numbered Quick/Low-Energy and Deep variants, a Reflection Prompt, and Checklist/Summary. Include substitutions and relevant safety.',
+      ...SPELLWORK_STRUCTURE,
+      '- For an actual tarot spread, use "tarotSpread" with Spread Layout, Position Meanings, Reading Tips, and Reflection Questions after Opening Reflection. A single-card reference may use "guide".',
     ]),
     `Choose category from ${POST_CATEGORIES.join(', ')}: ritual for a practical symbolic working/spread; meandering for explanation, reference, reflection or narrative.`,
     `Choose the closest cluster from ${TOPIC_CLUSTERS.join(', ')}; cozy-witchcraft is the broad fallback. A site label must never redirect the topic.`,

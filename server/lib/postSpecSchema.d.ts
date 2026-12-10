@@ -19,7 +19,7 @@ export const PostSpecV2Schema: z.ZodObject<{
   entities: z.ZodArray<z.ZodObject<{ type: z.ZodEnum<typeof ENTITY_TYPES>; slug: z.ZodString; }, "strip", z.ZodTypeAny, { type: "crystal" | "herb" | "moonPhase" | "planet" | "tarot" | "spread" | "planetaryDay" | "ritual"; slug: string; }, { type: "crystal" | "herb" | "moonPhase" | "planet" | "tarot" | "spread" | "planetaryDay" | "ritual"; slug: string; }>>;
   heroImagePrompt: z.ZodNullable<z.ZodString>;
   altTexts: z.ZodArray<z.ZodString>;
-  internalLinkHints: z.ZodArray<z.ZodObject<{ anchor: z.ZodString; rationale: z.ZodString; }, "strip", z.ZodTypeAny, { anchor: string; rationale: string; }, { anchor: string; rationale: string; }>>;
+  internalLinkHints: z.ZodArray<z.ZodObject<{ anchor: z.ZodString; slug: z.ZodOptional<z.ZodString>; rationale: z.ZodString; }, "strip", z.ZodTypeAny, { anchor: string; slug?: string; rationale: string; }, { anchor: string; slug?: string; rationale: string; }>>;
   affiliateHints: z.ZodArray<z.ZodObject<{ key: z.ZodString; anchor: z.ZodString; rationale: z.ZodString; }, "strip", z.ZodTypeAny, { key: string; anchor: string; rationale: string; }, { key: string; anchor: string; rationale: string; }>>;
   cta: z.ZodObject<{ type: z.ZodEnum<["kofi", "download", "none"]>; id: z.ZodOptional<z.ZodString>; }, "strip", z.ZodTypeAny, { type: "kofi" | "download" | "none"; id?: string | undefined; }, { type: "kofi" | "download" | "none"; id?: string | undefined; }>;
   adPlacements: z.ZodArray<z.ZodEnum<["lead", "mid", "end"]>>;
@@ -36,7 +36,7 @@ export const PostSpecV2Schema: z.ZodObject<{
   entities: { type: EntityType; slug: string; }[];
   heroImagePrompt: string | null;
   altTexts: string[];
-  internalLinkHints: { anchor: string; rationale: string; }[];
+  internalLinkHints: { anchor: string; slug?: string; rationale: string; }[];
   affiliateHints: { key: string; anchor: string; rationale: string; }[];
   cta: { type: "kofi" | "download" | "none"; id?: string | undefined; };
   adPlacements: ("lead" | "mid" | "end")[];
@@ -53,7 +53,7 @@ export const PostSpecV2Schema: z.ZodObject<{
   entities: { type: EntityType; slug: string; }[];
   heroImagePrompt: string | null;
   altTexts: string[];
-  internalLinkHints: { anchor: string; rationale: string; }[];
+  internalLinkHints: { anchor: string; slug?: string; rationale: string; }[];
   affiliateHints: { key: string; anchor: string; rationale: string; }[];
   cta: { type: "kofi" | "download" | "none"; id?: string | undefined; };
   adPlacements: ("lead" | "mid" | "end")[];

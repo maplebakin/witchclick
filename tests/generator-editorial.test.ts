@@ -25,7 +25,7 @@ describe('topic-first editorial generation', () => {
     expect(prompt).toContain('contentType: automatic');
     expect(prompt).toContain('Do not default to ritual');
     expect(prompt).toContain('Do not force numbered steps, checklists, reflection questions or rituals into unrelated articles');
-    expect(prompt).toContain('Only if the chosen type is ritual/spellwork: retain concrete numbered');
+    expect(prompt).toContain('For "ritual": use numbered Quick/Low-Energy and Deep variants');
     expect(prompt).toContain('separate scientific facts from traditional symbolism');
     expect(prompt).toContain('Do not invent personal experiences');
     expect(prompt).toContain('hypothetical examples as real events');

@@ -158,3 +158,40 @@ describe('frontmatter persistence', () => {
     expect(prepared.post.contents).toContain('contentType: "story"');
   });
 });
+
+function prepareSpread(headings: string[], internalLinkHints: PostSpecV2['internalLinkHints'] = []) {
+  const spec = createBaseSpec();
+  return prepareSpecForPersistence({
+    ...spec,
+    contentType: 'grimoireTarot',
+    outline: headings.map((heading) => ({ heading, id: heading.toLowerCase().replaceAll(' ', '-') })),
+    sections: headings.map((heading) => ({
+      heading,
+      markdown: 'Try [an unhurried return](/post/permission-to-rest).',
+    })),
+    internalLinkHints,
+  }, { cwd: process.cwd(), postsDirectories: ['/tmp/test-posts'] });
+}
+
+describe('generated tarot spread ingestion', () => {
+  const headings = ['Opening Reflection', 'Spread Layout', 'Interpretive Depth', 'Reading Tips', 'Reflection Questions'];
+
+  it('accepts the editorial tarot alias and preserves explicit link targets without creating placeholder posts', () => {
+    const hint = { anchor: 'an unhurried return', slug: 'permission-to-rest', rationale: 'Related reflection.' };
+    const prepared = prepareSpread(headings, [hint]);
+    expect(prepared.spec.contentType).toBe('tarotSpread');
+    expect(prepared.spec.internalLinkHints).toEqual([hint]);
+    expect(prepared.frontmatter.internalLinks).toEqual([{ slug: hint.slug, anchor: hint.anchor }]);
+    expect(prepared.postStubs).toEqual([]);
+  });
+
+  it('reports a missing reflection section even when Opening Reflection is present', () => {
+    expect(() => prepareSpread(headings.slice(0, -1))).toThrow('Tarot spreads require a Reflection Questions section.');
+  });
+
+  it('drops hints whose anchor appears only in a heading before enforcing body links', () => {
+    const prepared = prepareSpread(headings, [{ anchor: 'Reading Tips', rationale: 'Heading only.' }]);
+    expect(prepared.spec.internalLinkHints).toEqual([]);
+    expect(prepared.warnings).toContain('internalLinkHint dropped: anchor "Reading Tips" not found in content.');
+  });
+});

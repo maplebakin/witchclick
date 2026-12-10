@@ -853,16 +853,22 @@ const DEV_KEY = import.meta.env.PUBLIC_DEV_API_KEY || import.meta.env.PUBLIC_ADM
           var raw = field.value;
           if (!raw.trim()) throw new Error('No JSON provided. The Cauldron is empty.');
 
-          var base = stripInvisible(normalizeQuotes(stripCodeFences(raw)));
-          var attempts = [base];
-          var cleanedBackslashes = deBackslashOutsideStrings(base);
-          if (cleanedBackslashes !== base) attempts.push(cleanedBackslashes);
+          var unwrapped = stripCodeFences(raw);
+          var cleaned = stripInvisible(unwrapped);
+          var normalized = normalizeQuotes(cleaned);
+          var attempts = [...new Set([
+            unwrapped,
+            cleaned,
+            deBackslashOutsideStrings(cleaned),
+            normalized,
+            deBackslashOutsideStrings(normalized)
+          ])];
 
           function tryParse(value){
-            try { return JSON.parse(value); } catch(_e) {
-              try { var maybe = JSON.parse(value); if (typeof maybe === 'string') { return JSON.parse(maybe); } } catch(_err){}
-            }
-            return null;
+            try {
+              var result = JSON.parse(value);
+              return typeof result === 'string' ? JSON.parse(result) : result;
+            } catch (_error) { return null; }
           }
 
           var parsed = null;

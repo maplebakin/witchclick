@@ -2,6 +2,7 @@
 // Canonical PostSpec v2 schema and documentation helpers.
 
 import { z } from 'zod';
+import { VALID_SLUG_PATTERN } from '../../shared/slugify.js';
 
 export const ENTITY_TYPES = ['crystal', 'herb', 'moonPhase', 'planet', 'tarot', 'spread', 'planetaryDay', 'ritual'];
 export const CONTENT_TYPES = ['ritual', 'guide', 'spread', 'reflection', 'story', 'tarotSpread', 'spellwork', 'crystals'];
@@ -40,6 +41,7 @@ const EntitySchema = z.object({
 
 const InternalLinkHintSchema = z.object({
   anchor: z.string().min(1),
+  slug: z.string().regex(VALID_SLUG_PATTERN).optional(),
   rationale: z.string().min(1),
 });
 

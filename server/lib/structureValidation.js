@@ -126,13 +126,13 @@ export function validateStructure(spec, contentWords) {
       if (!headingMatches([/layout/, /spread/])) {
         errors.push('Tarot spreads require a Spread Layout section.');
       }
-      if (!headingMatches([/position/, /meaning/])) {
+      if (!headingMatches([/position/, /meaning/, /interpretive depth/])) {
         errors.push('Tarot spreads require a Position Meanings section.');
       }
       if (!headingMatches([/reading tips/, /reading guidance/, /interpreting/])) {
         errors.push('Tarot spreads require a Reading Tips section.');
       }
-      if (!headingMatches([/reflection/, /question/])) {
+      if (!headings.slice(1).some((heading) => /reflection|question/.test(heading))) {
         errors.push('Tarot spreads require a Reflection Questions section.');
       }
       break;

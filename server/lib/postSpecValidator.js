@@ -144,8 +144,8 @@ export function validatePostSpec(spec, options = {}) {
   // Content-type specific section validations
   const lowerHeadings = sectionHeadings.map((heading) => heading.toLowerCase());
 
-  // Ritual and spellwork posts need Quick/Deep variants
-  if (contentType === 'ritual' || contentType === 'spellwork') {
+  // Ritual posts need Quick/Deep variants
+  if (contentType === 'ritual') {
     if (!lowerHeadings.some((heading) => heading.includes('quick') || heading.includes('low-energy'))) {
       warnings.push('No section heading includes "Quick" or "Low-Energy".');
     }
@@ -161,7 +161,7 @@ export function validatePostSpec(spec, options = {}) {
     }
   }
 
-  // Checklists only for ritual, guide, spellwork
+  // Checklists for ritual and spellwork
   if (contentType === 'ritual' || contentType === 'spellwork') {
     if (!lowerHeadings.some((heading) => heading.includes('checklist') || heading.includes('summary'))) {
       warnings.push('No section heading includes "Checklist" or "Summary".');

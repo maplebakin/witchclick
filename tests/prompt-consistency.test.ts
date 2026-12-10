@@ -13,6 +13,15 @@ describe('prompt consistency', () => {
     expect(devPrompt).toBe(cliPrompt);
   });
 
+  it('gives spellwork the headings expected by ingestion', () => {
+    const prompt = genprompt({ topic: 'A symbolic spell for a fresh start', mode: 'spellwork' }).prompt;
+    expect(prompt).toContain('Ingredients & Correspondences');
+    expect(prompt).toContain('Step-by-Step Instructions');
+    expect(prompt).toContain('Variations & Substitutions');
+    expect(prompt).toContain('Closing & Grounding');
+    expect(prompt).not.toContain('Quick / Low-Energy Variant');
+  });
+
   it('matches CLI and dev API preset prompts', () => {
     const mode = 'tarotSpread';
     const style = 'tarot';
