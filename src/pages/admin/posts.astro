@@ -176,6 +176,14 @@ const DEV_KEY = import.meta.env.PUBLIC_DEV_API_KEY || import.meta.env.PUBLIC_ADM
             >
               Save changes
             </button>
+            <button
+              type="button"
+              data-create-spread
+              class="admin-btn-secondary px-4 py-2 text-sm font-semibold"
+              disabled
+            >
+              Create a tarot spread based on this article
+            </button>
             {isDev && (
               <button
                 type="button"
@@ -191,6 +199,26 @@ const DEV_KEY = import.meta.env.PUBLIC_DEV_API_KEY || import.meta.env.PUBLIC_ADM
               <div data-tumblr-status class="text-sm text-body-muted" role="status" aria-live="polite" aria-atomic="true"></div>
             )}
           </div>
+
+          <section data-spread-panel hidden aria-labelledby="spread-prompt-heading">
+            <h3 id="spread-prompt-heading" class="font-semibold">Tarot spread prompt</h3>
+            <p class="mt-1 text-sm text-body-muted">
+              Copy the prompt into your writing assistant, then paste the returned PostSpec into the
+              <a href={keyOk ? `/admin/generator?key=${encodeURIComponent(ADMIN_KEY)}` : '/admin/generator'} target="_blank" rel="noopener" class="text-primary underline">WitchClick Generator</a>
+              to validate and save the companion draft.
+            </p>
+            <p data-spread-status role="status" class="mt-2 text-sm text-body-muted"></p>
+            <textarea
+              data-spread-prompt
+              aria-label="Tarot spread prompt"
+              class="mt-2 h-40 w-full rounded-lg border border-line-subtle px-3 py-2 font-mono text-sm"
+              readonly
+              hidden
+            ></textarea>
+            <button type="button" data-copy-spread class="admin-btn-secondary px-3 py-2 text-sm" hidden>
+              Copy prompt
+            </button>
+          </section>
 
           <ul data-warnings class="hidden list-disc space-y-1 rounded-lg border border-warning bg-warning/10 px-3 py-2 text-[0.8rem] text-warning"></ul>
         </section>
