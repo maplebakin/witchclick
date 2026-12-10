@@ -14,7 +14,7 @@ describe('prompt consistency', () => {
   });
 
   it('gives spellwork the headings expected by ingestion', () => {
-    const prompt = genprompt({ topic: 'A symbolic spell for a fresh start', mode: 'spellwork' }).prompt;
+    const prompt = genprompt({ topic: 'A symbolic spell for a fresh start', mode: 'spellwork', ads: 'off', kofi: 'off' }).prompt;
     expect(prompt).toContain('Ingredients & Correspondences');
     expect(prompt).toContain('Step-by-Step Instructions');
     expect(prompt).toContain('Variations & Substitutions');
