@@ -105,6 +105,8 @@ const RATE_LIMITS = [
   { route: '/curses/ingest', windowMs: 60_000, max: 6 },
   { route: '/companions/save', windowMs: 60_000, max: 20 },
   { route: '/companions/prompt', windowMs: 60_000, max: 20 },
+  { route: '/companions/preview', windowMs: 60_000, max: 8 },
+  { route: '/companions/export', windowMs: 60_000, max: 4 },
 ];
 
 function listPostDirsForCollisions() {
@@ -2228,7 +2230,7 @@ async function ingestPalette(payload) {
       }
     }
 
-    if (req.method === 'POST' && /^\/companions\/(load|prompt|validate|save)$/.test(pathname)) {
+    if (req.method === 'POST' && /^\/companions\/(load|prompt|validate|save|preview|export)$/.test(pathname)) {
       if (IS_PRODUCTION) return send(res, 404, { ok: false, error: 'Not found' });
       try {
         const body = await parseBody(req);
