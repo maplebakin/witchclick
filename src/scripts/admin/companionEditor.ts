@@ -1,6 +1,6 @@
 type Draft = { revision: string; sourceRevision: string; pageTypes: string[]; pack: unknown };
 type LoadResult = { articleTitle: string; sourceRevision: string; draft: Draft | null; stale: boolean };
-type Validation = { valid: boolean; issues?: { path: (string | number)[]; message: string }[]; draft?: Draft };
+type Validation = { valid: boolean; pack?: unknown; filename?: string; mimeType?: string; base64?: string; issues?: { path: (string | number)[]; message: string }[]; draft?: Draft };
 const defaults = ['reflection', 'exploration', 'integration'];
 
 export function initCompanionEditor() {
@@ -21,6 +21,12 @@ export function initCompanionEditor() {
   const copy = get<HTMLButtonElement>('[data-copy]');
   const pack = get<HTMLTextAreaElement>('[data-pack]');
   const issues = get<HTMLElement>('[data-issues]');
+  const format = get<HTMLSelectElement>('[data-format]');
+  const previewPage = get<HTMLSelectElement>('[data-preview-page]');
+  const preview = get<HTMLButtonElement>('[data-preview]');
+  const download = get<HTMLAnchorElement>('[data-download]');
+  const iframe = get<HTMLIFrameElement>('[data-pdf-preview]');
+  let renderedUrl: string | null = null;
   const reviewRow = get<HTMLElement>('[data-review-row]');
   const reviewed = get<HTMLInputElement>('[data-reviewed]');
   const types = Array.from(root.querySelectorAll<HTMLInputElement>('[data-page-type]'));
@@ -42,6 +48,7 @@ export function initCompanionEditor() {
     workspace.disabled = busy || !currentSlug;
     reviewed.disabled = busy;
     copy.disabled = busy || !prompt.value;
+    preview.disabled = busy || !previewPage.value;
   }
   function clearIssues() {
     issues.hidden = true;
@@ -79,6 +86,31 @@ export function initCompanionEditor() {
     pageOrder = [...order];
     for (const input of types) input.checked = order.includes(input.value);
   }
+  function clearRender() {
+    if (renderedUrl) URL.revokeObjectURL(renderedUrl);
+    renderedUrl = null;
+    download.hidden = true;
+    download.removeAttribute('href');
+    iframe.hidden = true;
+    iframe.removeAttribute('src');
+  }
+  function clearPreviewSelection() {
+    previewPage.replaceChildren(new Option('Validate JSON to list worksheets', ''));
+    clearRender();
+    updateControls();
+  }
+  function setPreviewPages(value: unknown) {
+    if (!value || typeof value !== 'object' || !('pages' in value) || !Array.isArray(value.pages)) return;
+    const previous = previewPage.value;
+    previewPage.replaceChildren();
+    for (const page of value.pages) {
+      if (typeof page?.id === 'string' && typeof page?.title === 'string') {
+        previewPage.add(new Option(page.title, page.id));
+      }
+    }
+    if (Array.from(previewPage.options).some((option) => option.value === previous)) previewPage.value = previous;
+    updateControls();
+  }
   function invalidatePrompt() {
     prompt.value = '';
     copy.disabled = true;
@@ -104,6 +136,8 @@ export function initCompanionEditor() {
       setTypes(result.draft?.pageTypes ?? defaults);
       pack.value = result.draft ? JSON.stringify(result.draft.pack, null, 2) : '';
       invalidatePrompt();
+      clearPreviewSelection();
+      if (result.draft) setPreviewPages(result.draft.pack);
       reviewed.checked = false;
       reviewRow.hidden = !result.stale;
       loaded.textContent = 'Editing: ' + result.articleTitle + (result.stale ? ' — source article changed' : '');
@@ -117,9 +151,12 @@ export function initCompanionEditor() {
   for (const input of types) input.addEventListener('change', () => {
     pageOrder = input.checked ? [...pageOrder, input.value] : pageOrder.filter((type) => type !== input.value);
     invalidatePrompt();
+    clearPreviewSelection();
     dirty = true;
   });
-  pack.addEventListener('input', () => { dirty = true; clearIssues(); });
+  pack.addEventListener('input', () => { dirty = true; clearIssues(); clearPreviewSelection(); });
+  format.addEventListener('change', clearRender);
+  previewPage.addEventListener('change', () => { clearRender(); updateControls(); });
   get<HTMLButtonElement>('[data-prompt-button]').addEventListener('click', () => void run(async () => {
     status.textContent = 'Building prompt…';
     const result = await request<{ prompt: string }>('/companions/prompt', context());
@@ -144,6 +181,7 @@ export function initCompanionEditor() {
         reviewedSourceChange: reviewed.checked,
       });
       if (!result.valid) return showIssues(result);
+      setPreviewPages(result.draft?.pack ?? result.pack ?? data);
       if (save && result.draft) {
         draftRevision = result.draft.revision;
         pack.value = JSON.stringify(result.draft.pack, null, 2);
@@ -156,6 +194,33 @@ export function initCompanionEditor() {
   }
   get<HTMLButtonElement>('[data-validate]').addEventListener('click', () => validateOrSave(false));
   get<HTMLButtonElement>('[data-save]').addEventListener('click', () => validateOrSave(true));
+  function renderFile(mode: 'preview' | 'export') {
+    void run(async () => {
+      clearRender();
+      status.textContent = mode === 'preview' ? 'Rendering PDF…' : 'Rendering worksheets and building ZIP…';
+      const data: unknown = JSON.parse(pack.value);
+      const result = await request<Validation>('/companions/' + mode, {
+        ...context(), pack: data, format: format.value, pageId: previewPage.value,
+      });
+      if (!result.valid) return showIssues(result);
+      if (!result.base64 || !result.filename || !result.mimeType) throw new Error('Missing rendered file.');
+      const binary = atob(result.base64);
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      renderedUrl = URL.createObjectURL(new Blob([bytes], { type: result.mimeType }));
+      download.href = renderedUrl;
+      download.download = result.filename;
+      download.textContent = 'Download ' + result.filename;
+      download.hidden = false;
+      if (mode === 'preview') {
+        iframe.src = renderedUrl;
+        iframe.hidden = false;
+      }
+      status.textContent = mode === 'preview' ? 'PDF preview ready.' : 'ZIP ready to download. Nothing has been published.';
+    });
+  }
+  preview.addEventListener('click', () => renderFile('preview'));
+  get<HTMLButtonElement>('[data-export]').addEventListener('click', () => renderFile('export'));
+  window.addEventListener('pagehide', clearRender);
   window.addEventListener('beforeunload', (event) => {
     if (dirty) { event.preventDefault(); event.returnValue = ''; }
   });
