@@ -50,12 +50,12 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
       {
         key: "quick-rituals",
         title: "Quick rituals",
-        description: "Pocket-length releases when you have ten minutes and need to stop carrying the whole room.",
-        chips: ["5-minute reset", "Threshold pause"],
+        description: "Try a small refusal, a closing ritual or a way to put down what belongs to someone else.",
+        chips: ["Small refusals", "Threshold pause"],
         posts: [
-          "closing-gratitude",
+          "smallest-spell-ritual-for-saying-no",
           "energy-return-ritual-restore-balance",
-          "cozy-cursing-ritual",
+          "closing-a-chapter-ritual-leave-the-book-open",
         ],
       },
       {
@@ -65,13 +65,13 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
         chips: ["Boundary tending", "Refusal"],
         posts: [
           "knowing-when-to-give-up",
-          "consent-to-continue",
-          "collective-intelligence",
+          "no-supplies-cord-cutting-breaking-return-cycle",
+          "relationship-disagreements-vs-incompatibility",
         ],
       },
       {
         key: "tools",
-        title: "Tools & printables",
+        title: "Practices & prompts",
         description: "Worksheets, prompts, and checklists that help release work stay grounded after the first exhale.",
         chips: ["Checklists", "Reflection prompts"],
         posts: [
@@ -106,7 +106,7 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
         chips: ["Tea rituals", "Chosen focus"],
         posts: [
           "focus-tea-rituals-gentle-brains",
-          "quick-low-energy-variant",
+          "creative-re-entry-ritual-for-personal-projects",
           "pre-interview-grounding-ritual",
         ],
       },
@@ -118,7 +118,7 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
         posts: [
           "anxiety-from-avoiding-responsibilities-gentle-rituals",
           "when-to-let-yourself-rest",
-          "gentle-heart-check-in",
+          "turning-housework-into-everyday-spellcraft-ritual",
         ],
       },
       {
@@ -134,13 +134,13 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
       },
       {
         key: "tools",
-        title: "Tools & printables",
-        description: "Printable check-ins and planning prompts that keep attention visible without making worth depend on output.",
-        chips: ["Planning kits", "Attention prompts"],
+        title: "Practices & prompts",
+        description: "Use a card pull or an inner compass exercise to choose where your attention goes next.",
+        chips: ["Card pulls", "Attention prompts"],
         posts: [
-          "mindful-breathing",
-          "reflection-journal",
-          "pillow-and-blanket-altar",
+          "tarot-for-skeptics-practical-card-pull-working",
+          "secular-tarot-spread-for-a-sign",
+          "inner-compass-spell-trusting-inner-direction",
         ],
       },
     ],
@@ -170,18 +170,18 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
         posts: [
           "calm-space-during-political-unrest-2",
           "calming-strategies-when-partner-pisses-you-off",
-          "gentle-self-care-practices",
+          "when-to-let-yourself-rest",
         ],
       },
       {
         key: "quick-rituals",
         title: "Quick rituals",
-        description: "Low-spoon resets for interrupting spirals, reconnecting with the body, and choosing a smaller next moment.",
-        chips: ["Low spoons", "Small pauses"],
+        description: "Start with a cup of tea, a grounding exercise or a moment to notice your surroundings.",
+        chips: ["Grounding", "Small pauses"],
         posts: [
-          "low-spoon-option",
-          "gentle-heart-check-in",
-          "mindful-breathing",
+          "pre-interview-grounding-ritual",
+          "focus-tea-rituals-gentle-brains",
+          "re-engaging-with-reality-after-too-much-inner-drift",
         ],
       },
       {
@@ -192,18 +192,18 @@ export const HUB_DEFINITIONS: Record<string, HubDefinition> = {
         posts: [
           "energy-return-ritual-restore-balance",
           "day-after-acupuncture-recovery-gentle-body-awareness",
-          "forgiveness-and-boundaries",
+          "grieving-a-christian-grandparent-with-different-beliefs",
         ],
       },
       {
         key: "tools",
-        title: "Tools & printables",
-        description: "Downloads and prompts that help calm practices stay reachable on wobblier days.",
-        chips: ["Worksheets", "Anchor prompts"],
+        title: "Practices & prompts",
+        description: "Try a familiar craft, a quiet place or a page of memories when you need something to hold onto.",
+        chips: ["Remembrance", "Anchor prompts"],
         posts: [
-          "safety-notes",
-          "medical-care-plan",
-          "gentle-rituals",
+          "sanctuary-in-the-shadow-of-the-unknown-ritual",
+          "ancestral-fiber-craft-connection-ritual",
+          "personal-book-of-the-dead-remembrance",
         ],
       },
     ],

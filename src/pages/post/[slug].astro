@@ -196,7 +196,8 @@ const CACHE_DIR = path.join(process.cwd(), '.cache/post-data');
 const postFilePath = path.join(CACHE_DIR, `${slug}.json`);
 
 let post = null;
-if (fs.existsSync(postFilePath)) {
+// A prior production build can outlive edits made in the local admin.
+if (import.meta.env.PROD && fs.existsSync(postFilePath)) {
   post = JSON.parse(fs.readFileSync(postFilePath, 'utf-8'));
 } else {
   post = await buildPostFromSource(slug);
