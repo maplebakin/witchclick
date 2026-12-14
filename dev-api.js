@@ -35,6 +35,7 @@ import { summarizePalette, discoverIngestedPalettes } from './src/lib/ingested-p
 import http from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import { saveJson, withLock, writeFileAtomic } from './server/lib/adminWrites.js';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -80,7 +81,7 @@ const rawPort = process.env.DEV_API_PORT ?? process.env.PORT;
 const PORT = rawPort && Number.parseInt(rawPort, 10) > 0 ? Number.parseInt(rawPort, 10) : 8787;
 const HOST = process.env.HOST ?? process.env.DEV_API_HOST ?? '127.0.0.1';
 const CWD = process.cwd();
-const writeLocks = new Map();
+
 const ENTITY_SUBSCRIPTIONS_PATH = path.join(CWD, 'content', 'notifications', 'entity-subscriptions.json');
 const ENTITY_NOTIFICATIONS_PATH = path.join(CWD, 'content', 'notifications', 'entity-notifications.json');
 const rateBuckets = new Map();
@@ -161,22 +162,6 @@ function toFrontmatterYAML(obj) {
   }
   return lines.join('\n');
 }
-function writeFileAtomic(filePath, contents, encoding = 'utf8') {
-  const dir = path.dirname(filePath);
-  ensureDir(dir);
-  const tmp = path.join(dir, `.${path.basename(filePath)}.${Date.now()}.tmp`);
-  return fsp.writeFile(tmp, contents, encoding).then(() => fsp.rename(tmp, filePath));
-}
-
-function withLock(key, fn) {
-  const prev = writeLocks.get(key) || Promise.resolve();
-  const next = prev.then(() => fn()).finally(() => {
-    if (writeLocks.get(key) === next) writeLocks.delete(key);
-  });
-  writeLocks.set(key, next);
-  return next;
-}
-
 function getRateLimitConfig(route) {
   if (!route) return null;
   return RATE_LIMITS.find((limit) => limit.route === route) || null;
@@ -1766,7 +1751,7 @@ async function saveDownload({ slug, name, price, currency, summary, cover, file,
     tags: Array.isArray(tags) ? tags.map(v => String(v)).filter(Boolean) : []
   };
 
-  await fsp.writeFile(filePath, JSON.stringify(payload, null, 2), 'utf8');
+  await saveJson(filePath, payload);
   return { path: `content/downloads/${s}.json`, slug: s };
 }
 
@@ -1867,7 +1852,7 @@ async function saveEntity({ type, slug, name, summary, properties, related }) {
     properties: props,
     related: Array.isArray(related) ? related.map(String) : []
   };
-  await fsp.writeFile(file, JSON.stringify(payload, null, 2), 'utf8');
+  await saveJson(file, payload);
   const isNowStub = isStubSummary(payload.summary);
   let notified = [];
   if (wasStub && !isNowStub) {
@@ -1919,7 +1904,7 @@ function readEntitySubscriptions() {
 
 function writeEntitySubscriptions(data) {
   ensureDir(path.dirname(ENTITY_SUBSCRIPTIONS_PATH));
-  return writeFileAtomic(ENTITY_SUBSCRIPTIONS_PATH, JSON.stringify(data, null, 2));
+  return saveJson(ENTITY_SUBSCRIPTIONS_PATH, data);
 }
 
 function readEntityNotifications() {
@@ -1930,7 +1915,7 @@ function readEntityNotifications() {
 
 function writeEntityNotifications(data) {
   ensureDir(path.dirname(ENTITY_NOTIFICATIONS_PATH));
-  return writeFileAtomic(ENTITY_NOTIFICATIONS_PATH, JSON.stringify(data, null, 2));
+  return saveJson(ENTITY_NOTIFICATIONS_PATH, data);
 }
 
 function normalizeEmail(value) {
@@ -2925,7 +2910,7 @@ async function ingestPalette(payload) {
         };
 
         ensureDir(path.dirname(settingsPath));
-        await fsp.writeFile(settingsPath, JSON.stringify(updatedSettings, null, 2), 'utf8');
+        await saveJson(settingsPath, updatedSettings);
 
         return send(res, 200, { ok: true, settings: updatedSettings });
       } catch (e) {
@@ -3044,7 +3029,7 @@ async function ingestPalette(payload) {
         const productsPath = path.join(CWD, 'content', 'products.json');
         const data = { products: body.products };
         ensureDir(path.dirname(productsPath));
-        await fsp.writeFile(productsPath, JSON.stringify(data, null, 2), 'utf8');
+        await saveJson(productsPath, data);
         return send(res, 200, { ok: true, products: data.products });
       } catch (e) {
         return send(res, 400, { ok: false, error: e.message || String(e) });
@@ -3070,7 +3055,7 @@ async function ingestPalette(payload) {
         }
         const homePath = path.join(CWD, 'content', 'blocks', 'home.json');
         ensureDir(path.dirname(homePath));
-        await fsp.writeFile(homePath, JSON.stringify(body, null, 2), 'utf8');
+        await saveJson(homePath, body);
         return send(res, 200, { ok: true, data: body });
       } catch (e) {
         return send(res, 400, { ok: false, error: e.message || String(e) });
@@ -3101,7 +3086,7 @@ async function ingestPalette(payload) {
           affiliateHighlights: Array.isArray(body.affiliateHighlights) ? body.affiliateHighlights : [],
         };
         ensureDir(path.dirname(partnersPath));
-        await fsp.writeFile(partnersPath, JSON.stringify(data, null, 2), 'utf8');
+        await saveJson(partnersPath, data);
         return send(res, 200, { ok: true, data });
       } catch (e) {
         return send(res, 400, { ok: false, error: e.message || String(e) });
@@ -3131,7 +3116,7 @@ async function ingestPalette(payload) {
           seasons: Array.isArray(body.seasons) ? body.seasons : [],
         };
         ensureDir(path.dirname(calendarPath));
-        await fsp.writeFile(calendarPath, JSON.stringify(data, null, 2), 'utf8');
+        await saveJson(calendarPath, data);
         return send(res, 200, { ok: true, data });
       } catch (e) {
         return send(res, 400, { ok: false, error: e.message || String(e) });
@@ -3204,7 +3189,7 @@ async function ingestPalette(payload) {
           links: Array.isArray(body.links) ? body.links : [],
         };
         ensureDir(path.dirname(authorPath));
-        await fsp.writeFile(authorPath, JSON.stringify(data, null, 2), 'utf8');
+        await saveJson(authorPath, data);
         return send(res, 200, { ok: true, data, path: `content/authors/${slug}.json` });
       } catch (e) {
         return send(res, 400, { ok: false, error: e.message || String(e) });
