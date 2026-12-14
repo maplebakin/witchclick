@@ -119,7 +119,7 @@ If you are invited to speak, you might say:
 
 You can speak truthfully about the significance of his beliefs without speaking from within them.
 
-And if the religious environment brings difficult memories to the surface, [keeping your mental space safe](/post/keeping-mental-space-safe-religious-reminders) may require taking a few minutes outside, sitting near an exit, or arranging independent transportation. Attendance does not have to be an all-or-nothing decision.
+And if the religious environment brings difficult memories to the surface, [keeping your mental space safe](/post/keeping-mental-space-safe-religious-reminders-2) may require taking a few minutes outside, sitting near an exit, or arranging independent transportation. Attendance does not have to be an all-or-nothing decision.
 
 ## When Family Members Bring Faith Into Your Grief
 
