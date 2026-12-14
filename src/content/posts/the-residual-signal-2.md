@@ -67,7 +67,7 @@ The world in which a particular version of you developed no longer exists in qui
 
 What makes this difficult is that the influence remains accessible from within while its source may be inaccessible from outside. You can remember how a conversation unfolded without being able to have another one. You can continue developing an idea that began collaboratively without being able to recreate the original collaboration.
 
-This is one of the quieter complications of [human connection](/post/human-connection). We participate in one another's development without being able to guarantee that the conditions of that participation will endure.
+This is one of the quieter complications of [human connection](/tag/connection). We participate in one another's development without being able to guarantee that the conditions of that participation will endure.
 
 A lasting influence can therefore be both a comfort and a point of grief. Its presence keeps something meaningful available, while its incompleteness reminds us of what has changed.
 
@@ -123,7 +123,7 @@ The encounter contributed something. The musician continued the development.
 
 This distinction matters when we feel that retaining something from a former relationship or period of life amounts to an ongoing obligation to its origin. A skill learned within an unhappy marriage need not be abandoned when the marriage ends. An interest discovered within a religious tradition need not become inaccessible when someone leaves that tradition.
 
-The development of a [personal myth](/post/personal-myth), our evolving account of who we are and how we came to be, can include these complicated inheritances without granting any single experience permanent authority over us.
+The development of a [personal myth](/tag/personal-myth), our evolving account of who we are and how we came to be, can include these complicated inheritances without granting any single experience permanent authority over us.
 
 We can acknowledge a contribution without surrendering authorship of everything that follows.
 
@@ -155,4 +155,4 @@ What it became in you is still capable of having a future.
 
 ## Conclusion
 
-The residual signal reminds us that memory, connection, and identity can continue to develop after an experience ends. If you want to explore that continuity further, consider the role of your [inner narrative](/post/inner-narrative) in shaping what you carry forward. You need not return to the source to make something meaningful of what remains.
+The residual signal reminds us that memory, connection, and identity can continue to develop after an experience ends. If you want to explore that continuity further, consider the role of your [inner narrative](/tag/inner-narrative) in shaping what you carry forward. You need not return to the source to make something meaningful of what remains.

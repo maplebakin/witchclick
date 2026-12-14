@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createCollectionPageSchema } from "@/utils/structuredData";
 import { readSettings } from "@/utils/settings";
-import { getPostBySlug, extractHeroImage, getPostCategory } from "@/utils/posts";
+import { loadAllPosts, filterPostsByCategory, POST_CATEGORY_RITUAL, getPostBySlug, extractHeroImage, getPostCategory } from "@/utils/posts";
 import { HUB_DEFINITIONS } from "@/data/hubs";
 import HeadSlot from "@/components/HeadSlot.astro";
 import { serializeJsonForScript } from "@/utils/serializeJson";
@@ -104,6 +104,10 @@ const hubCards = HUBS.map((hub) => ({
   livePostCount: countLiveHubPosts(hub.slug),
 }));
 
+const practices = filterPostsByCategory(loadAllPosts(), POST_CATEGORY_RITUAL)
+  .map(({ slug, title, spoons }) => ({ slug, title, spoons }));
+const uniquePractices = [...new Map(practices.map(item => [item.slug, item])).values()];
+
 const featuredHub = [...hubCards].sort((a, b) => b.livePostCount - a.livePostCount)[0] ?? null;
 
 const settings = readSettings();
@@ -148,8 +152,80 @@ const breadcrumbs = [
     </p>
   </header>
 
+  <section id="practice-draw" hidden class="hub-featured" aria-labelledby="draw-title"
+    data-practices={JSON.stringify(uniquePractices)}>
+    <div class="hub-featured__content">
+      <div class="hub-featured__copy">
+        <h2 id="draw-title" class="hub-featured__title">Too many choices?</h2>
+        <p class="hub-featured__lead">Let the grimoire fall open to one practice.</p>
+      </div>
+      <div class="draw-controls">
+        <label>Energy today
+          <select class="focus-ring">
+            <option value="low">Low spoons only</option>
+            <option value="medium">Low or medium</option>
+            <option value="all">Any energy level</option>
+          </select>
+        </label>
+        <button class="focus-ring" type="button">Draw one for me</button>
+      </div>
+    </div>
+    <div role="status" aria-atomic="true"></div>
+  </section>
+
+  <script>
+    const panel = document.querySelector<HTMLElement>("#practice-draw");
+    if (panel) {
+      type Practice = { slug: string; title: string; spoons?: string };
+      const practices: Practice[] = JSON.parse(panel.dataset.practices ?? "[]");
+      const energy = panel.querySelector("select")!;
+      const draw = panel.querySelector("button")!;
+      const result = panel.querySelector<HTMLElement>('[role="status"]')!;
+      let pool: Practice[] = [];
+      let remaining: Practice[] = [];
+      let lastSlug = "";
+
+      function resetDraw() {
+        pool = practices.filter(({ spoons }) =>
+          energy.value === "all" || spoons === "low" ||
+          (energy.value === "medium" && spoons === "medium")
+        );
+        remaining = [];
+        draw.disabled = !pool.length;
+        draw.textContent = "Draw one for me";
+        result.textContent = pool.length ? "" : "No practices match this energy level yet.";
+      }
+
+      draw.addEventListener("click", () => {
+        if (!remaining.length) remaining = [...pool];
+        // Keep the last card out of the first draw after a reshuffle.
+        const choices = remaining.length > 1
+          ? remaining.filter(item => item.slug !== lastSlug)
+          : remaining;
+        const pick = choices[Math.floor(Math.random() * choices.length)];
+        if (!pick) return;
+        remaining.splice(remaining.indexOf(pick), 1);
+        lastSlug = pick.slug;
+        const link = document.createElement("a");
+        link.href = `/post/${pick.slug}`;
+        link.className = "focus-ring";
+        link.textContent = pick.title;
+        result.replaceChildren(pick.spoons ? `${pick.spoons} spoons · ` : "", link);
+        draw.textContent = pool.length > 1 ? "Draw another" : "Only match";
+        if (pool.length === 1) {
+          link.focus();
+          draw.disabled = true;
+        }
+      });
+
+      energy.addEventListener("change", resetDraw);
+      resetDraw();
+      panel.hidden = !practices.length;
+    }
+  </script>
+
   {featuredHub && (
-    <section data-reveal class="hub-featured" aria-labelledby="featured-hub-title">
+    <section data-reveal class="hub-featured featured-fallback" aria-labelledby="featured-hub-title">
       <p class="hub-featured__eyebrow">Featured path</p>
         <div class="hub-featured__content">
           <div class="hub-featured__copy">
@@ -220,6 +296,50 @@ const breadcrumbs = [
 
   .hub-index-grid {
     margin: 0 auto;
+  }
+
+  #practice-draw:not([hidden]) ~ .featured-fallback {
+    display: none;
+  }
+
+  .draw-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .draw-controls label {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .draw-controls :is(button, select) {
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--theme-border-strong);
+    border-radius: 0.6rem;
+    background: var(--theme-surface-card);
+    color: var(--theme-text-strong);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .draw-controls button {
+    border-color: var(--theme-color-gold);
+    font-weight: 700;
+  }
+
+  #practice-draw [role="status"]:not(:empty) {
+    margin-top: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  #practice-draw :global(a) {
+    color: var(--theme-text-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font-weight: 700;
   }
 
   .hub-featured {

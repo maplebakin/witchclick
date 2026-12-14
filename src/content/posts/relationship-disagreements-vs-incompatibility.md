@@ -107,7 +107,7 @@ But explanations and solutions are different things. Understanding why something
 
 It helps to ask whether the recurring problem has become something both people are working on, or something one person must continually absorb.
 
-And remember that [forgiveness and boundaries](/post/forgiveness-and-boundaries) are separate decisions. You can understand someone's circumstances, forgive a mistake, and still require meaningful change.
+And remember that [forgiveness and boundaries](/tag/forgiveness) are separate decisions. You can understand someone's circumstances, forgive a mistake, and still require meaningful change.
 
 The deeper question is often not *Why do we keep arguing about this?* but *What has remained unchanged despite all these conversations?*
 

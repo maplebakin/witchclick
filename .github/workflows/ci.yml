@@ -66,7 +66,8 @@ jobs:
         run: npm run audit:seo
 
   integration:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 ships Chromium for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     needs: quality
 
     steps:
@@ -82,20 +83,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
       - name: Type + astro checks
         run: npm run check
 
       - name: Build
         run: npm run build
 
-      - name: Playwright smoke tests
-        run: npm run test:e2e
-
       - name: Internal link check
         run: npm run linkcheck
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright smoke tests
+        run: npm run test:e2e
 
       - name: Upload Playwright report
         if: failure()
